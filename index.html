@@ -1436,6 +1436,127 @@
         ])
       });
     }
+   // Helper to create project/service/etc cards
+function createCard(type, item) {
+  if (type === 'project') {
+    return `
+      <div class="project-card">
+        <div class="project-image" style="background: linear-gradient(135deg, #0B3D91 0%, #1565C0 100%);">
+          <span class="project-badge">${item.year || 'COMPLETED'}</span>
+          <!-- Replace with real image if backend provides: <img src="\( {item.image}" alt=" \){item.title}" style="width:100%; height:280px; object-fit:cover;"> -->
+          <svg width="120" height="120" ...> ... </svg> <!-- keep placeholder or remove -->
+        </div>
+        <div class="project-content">
+          <h3 class="project-title">${item.title || 'Project Title'}</h3>
+          <div class="project-meta">
+            <span class="project-meta-item">📍 ${item.location || 'Addis Ababa'}</span>
+            <span class="project-meta-item">📅 ${item.year || '2024'}</span>
+            <span class="project-meta-item">💼 ${item.category || 'Commercial'}</span>
+          </div>
+          <p class="project-description">${item.description || 'Description here...'}</p>
+          <a href="#contact" class="btn-secondary">Learn More</a>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'service') {
+    return `
+      <div class="service-card">
+        <div class="service-icon-container">
+          <!-- You can map icons based on item.id or title, or use backend-provided SVG/icon class -->
+          <svg width="80" height="80" ...>...</svg> <!-- placeholder -->
+        </div>
+        <div class="service-content">
+          <h3 class="service-title">${item.title}</h3>
+          <p class="service-description">${item.description}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'testimonial') {
+    return `
+      <div class="testimonial-card">
+        <div class="quote-icon">...</div>
+        <p class="testimonial-text">"${item.text}"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">${item.initials || 'JD'}</div>
+          <div class="author-info">
+            <div class="author-name">${item.name}</div>
+            <div class="author-title">${item.position}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (type === 'team') {
+    return `
+      <div class="team-member">
+        <div class="team-avatar">${item.initials || 'MT'}</div>
+        <h3 class="team-name">${item.name}</h3>
+        <div class="team-role">${item.role}</div>
+        <p class="team-bio">${item.bio}</p>
+      </div>
+    `;
+  }
+}
+
+// Fetch and render dynamic data
+async function loadDynamicContent() {
+  const baseUrl = 'https://jebessabackend.onrender.com';
+
+  try {
+    // Projects
+    const projectsRes = await fetch(`${baseUrl}/api/projects`);
+    if (projectsRes.ok) {
+      const projects = await projectsRes.json();
+      const grid = document.querySelector('#projects .projects-grid');
+      if (grid && Array.isArray(projects) && projects.length > 0) {
+        grid.innerHTML = projects.map(item => createCard('project', item)).join('');
+      }
+    }
+
+    // Services
+    const servicesRes = await fetch(`${baseUrl}/api/services`);
+    if (servicesRes.ok) {
+      const services = await servicesRes.json();
+      const grid = document.querySelector('#services .services-grid');
+      if (grid && Array.isArray(services) && services.length > 0) {
+        grid.innerHTML = services.map(item => createCard('service', item)).join('');
+      }
+    }
+
+    // Testimonials
+    const testimonialsRes = await fetch(`${baseUrl}/api/testimonials`);
+    if (testimonialsRes.ok) {
+      const testimonials = await testimonialsRes.json();
+      const grid = document.querySelector('#testimonials .testimonials-grid');
+      if (grid && Array.isArray(testimonials) && testimonials.length > 0) {
+        grid.innerHTML = testimonials.map(item => createCard('testimonial', item)).join('');
+      }
+    }
+
+    // Team
+    const teamRes = await fetch(`${baseUrl}/api/team`);
+    if (teamRes.ok) {
+      const team = await teamRes.json();
+      const grid = document.querySelector('#team .team-grid');
+      if (grid && Array.isArray(team) && team.length > 0) {
+        grid.innerHTML = team.map(item => createCard('team', item)).join('');
+      }
+    }
+
+  } catch (err) {
+    console.error('Failed to load dynamic content:', err);
+    // Optional: show fallback message
+    // document.querySelector('#projects .projects-grid').innerHTML = '<p style="text-align:center; grid-column:1/-1;">Projects loading failed. Please try again later.</p>';
+  }
+}
+
+// Call on page load
+window.addEventListener('DOMContentLoaded', loadDynamicContent);
   </script>
  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b313b49b2a4e191',t:'MTc2NjU5MTE4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
